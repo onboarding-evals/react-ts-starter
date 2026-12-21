@@ -1,0 +1,75 @@
+agents:
+  queue: "linux-small"
+
+steps:
+  - label: ":vitest: Test"
+    key: "test"
+    command:
+      - "npm ci --prefer-offline --no-audit --fund=false"
+      - "npm test -- --run"
+    timeout_in_minutes: 15
+    cache:
+      name: "npm-cache"
+      paths:
+        - ".npm"
+      size: "2g"
+    plugins:
+      - docker#v5.11.0:
+          image: "node:22-slim"
+          workdir: /workdir
+          environment:
+            - "npm_config_cache=.npm"
+
+  - label: ":typescript: Build"
+    key: "build"
+    command:
+      - "npm ci --prefer-offline --no-audit --fund=false"
+      - "npm run build"
+    timeout_in_minutes: 15
+    cache:
+      name: "npm-cache"
+      paths:
+        - ".npm"
+      size: "2g"
+    plugins:
+      - docker#v5.11.0:
+          image: "node:22-slim"
+          workdir: /workdir
+          environment:
+            - "npm_config_cache=.npm"
+
+  - label: ":typescript: Type check"
+    key: "typecheck"
+    command:
+      - "npm ci --prefer-offline --no-audit --fund=false"
+      - "npm run typecheck"
+    timeout_in_minutes: 15
+    cache:
+      name: "npm-cache"
+      paths:
+        - ".npm"
+      size: "2g"
+    plugins:
+      - docker#v5.11.0:
+          image: "node:22-slim"
+          workdir: /workdir
+          environment:
+            - "npm_config_cache=.npm"
+
+  - label: ":eslint: Lint"
+    key: "lint"
+    command:
+      - "npm ci --prefer-offline --no-audit --fund=false"
+      - "npm run lint"
+    timeout_in_minutes: 15
+    cache:
+      name: "npm-cache"
+      paths:
+        - ".npm"
+      size: "2g"
+    plugins:
+      - docker#v5.11.0:
+          image: "node:22-slim"
+          workdir: /workdir
+          environment:
+            - "npm_config_cache=.npm"
