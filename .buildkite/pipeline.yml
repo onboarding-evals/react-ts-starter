@@ -1,0 +1,28 @@
+# Buildkite pipeline for the vite + React + TypeScript starter.
+#
+# Runs on Buildkite Hosted Agents (no self-hosted agent required). Every check
+# runs inside a pinned node:22 container via the Docker plugin so builds are
+# reproducible and need no credentials.
+#
+# The project's package.json `test` script is `vitest` (interactive watch mode),
+# which never exits and would hang CI, so the test step invokes `vitest run`
+# (the non-watch form) directly. No project code or tests are modified.
+
+agents:
+  queue: linux-small
+
+steps:
+  - label: ":eslint: Lint + :typescript: Typecheck + :vitest: Test + :vite: Build"
+    key: verify
+    plugins:
+      - docker#v5.13.0:
+          image: node:22-bookworm
+          propagate-environment: true
+    commands:
+      - "node --version"
+      - "npm --version"
+      - "npm ci"
+      - "echo '--- :eslint: lint'    && npm run lint"
+      - "echo '--- :typescript: typecheck' && npm run typecheck"
+      - "echo '--- :vitest: test'    && npx vitest run"
+      - "echo '--- :vite: build'     && npm run build"
