@@ -1,0 +1,40 @@
+# Buildkite CI for react-ts-starter
+#
+# Runs the checks the project documents in package.json, on Buildkite
+# hosted Linux agents (Node + npm are preinstalled on the agent image).
+# Each step installs dependencies with `npm ci` against the committed
+# package-lock.json, then runs one check. No credentials are required.
+
+agents:
+  queue: "linux-medium"
+
+env:
+  CI: "true"
+
+steps:
+  - group: ":test_tube: Checks"
+    steps:
+      - label: ":eslint: Lint"
+        key: "lint"
+        command:
+          - "node --version"
+          - "npm ci"
+          - "npm run lint"
+
+      - label: ":typescript: Type check"
+        key: "typecheck"
+        command:
+          - "npm ci"
+          - "npm run typecheck"
+
+      - label: ":vitest: Test"
+        key: "test"
+        command:
+          - "npm ci"
+          - "npx vitest run"
+
+      - label: ":rocket: Build"
+        key: "build"
+        command:
+          - "npm ci"
+          - "npm run build"
