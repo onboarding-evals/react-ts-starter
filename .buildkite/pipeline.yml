@@ -1,0 +1,32 @@
+agents:
+  queue: "linux-small"
+
+steps:
+  - label: ":eslint: Lint"
+    key: "lint"
+    command: |
+      node --version
+      npm --version
+      npm ci
+      npm run lint
+
+  - label: ":typescript: Type check"
+    key: "typecheck"
+    command: |
+      node --version
+      npm ci
+      npm run typecheck
+
+  - label: ":vitest: Tests"
+    key: "test"
+    command: |
+      node --version
+      npm ci
+      npx vitest run
+
+  - label: ":vite: Build"
+    key: "build"
+    command: |
+      node --version
+      npm ci
+      npm run build
