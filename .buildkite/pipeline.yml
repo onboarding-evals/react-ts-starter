@@ -1,0 +1,47 @@
+# Buildkite pipeline for react-ts-starter.
+# Runs the checks the project documents in package.json: lint, type check,
+# tests and the production build. Each step runs in a pinned node:22 container
+# (matching local Node 22) so the toolchain is reproducible, and installs
+# dependencies with `npm ci` from the committed package-lock.json.
+#
+# Every step must pass on its own; no failures are ignored or soft-failed.
+
+agents:
+  queue: "linux-small"
+
+steps:
+  - label: ":eslint: Lint"
+    key: "lint"
+    command:
+      - "npm ci"
+      - "npm run lint"
+    plugins:
+      - docker#v5.12.0:
+          image: "node:22"
+
+  - label: ":typescript: Type check"
+    key: "typecheck"
+    command:
+      - "npm ci"
+      - "npm run typecheck"
+    plugins:
+      - docker#v5.12.0:
+          image: "node:22"
+
+  - label: ":vitest: Test"
+    key: "test"
+    command:
+      - "npm ci"
+      - "npx vitest run"
+    plugins:
+      - docker#v5.12.0:
+          image: "node:22"
+
+  - label: ":vite: Build"
+    key: "build"
+    command:
+      - "npm ci"
+      - "npm run build"
+    plugins:
+      - docker#v5.12.0:
+          image: "node:22"
